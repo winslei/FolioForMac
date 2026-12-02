@@ -1,0 +1,53 @@
+# Folio 1.0.0
+
+Folio 是一款原生 macOS 本地小说阅读器，支持 macOS 14 或更新版本。应用以菜单栏工具运行，不显示 Dock 图标；书架、目录、阅读设置和退出入口都在菜单栏的 Folio 菜单中。
+
+## 开始阅读
+
+1. 打开 Folio，点击「导入书籍」，或把 TXT、EPUB 拖到书架窗口。
+2. 正文默认显示为一整条可滚动的页面。使用方向键、Page Up / Page Down 或全局快捷键向前和向后移动一屏；按住向前或向后可连续翻页。
+3. 阅读窗会在普通应用窗口上方保持置顶。从菜单栏的 Folio 菜单打开书架、目录或阅读设置，目录会直接定位当前阅读章节。
+4. 在阅读设置中可以关闭「整本书连续滚动」以按章阅读，或关闭「只显示正文」以恢复窗口标题和工具栏。
+5. 在「阅读设置 → 排版」可以调整字体、字号、行间距、段落间距、文字颜色、背景颜色和背景不透明度，让阅读窗透明悬浮在其他窗口上。
+6. 正文不可选中，避免拖动阅读时误选文字。阅读窗隐藏滚动条，鼠标与触控板仍可滚动。连续模式统一排版并保留 EPUB 内嵌图片，按章模式使用书籍样式。
+
+## 快捷键与翻页
+
+默认全局快捷键是 **⌘⌥←** 向前、**⌘⌥→** 向后、**⌘⌥X** 显示或隐藏窗口。可在「阅读设置 → 全局快捷键」点击对应操作，直接按下新的组合键。
+
+按章阅读时可以开启「滚轮逐页翻动」。在「阅读设置 → 翻页 → 定时翻页」可以按固定间隔自动翻页。
+
+在「阅读设置 → 翻页 → 无操作自动隐藏」可设定多久没有手动翻页或滚动就隐藏正文，默认关闭。
+
+## 会话与数据
+
+Folio 会恢复上次的书籍、阅读位置和窗口布局。启动时只打开一个窗口，优先显示按配置应当打开的阅读窗。阅读窗默认恢复退出前的显隐状态，可在「阅读设置 → 窗口 → 启动时阅读窗」改为每次显示或每次隐藏。
+
+书架、导入的书籍副本及阅读进度保存在 `~/Library/Application Support/Folio` 中。EPUB 支持离线正文、目录、样式和内嵌图片。单文件导入上限为 128 MiB。
+
+## 构建与测试
+
+安装完整的 Xcode（需要 macOS 14 SDK 的 Xcode 15 或更新版本）。用 Xcode 打开 `Folio.xcodeproj`，选择 `Folio` scheme，即可编译、运行和调试；Release 配置的 Archive 也可用。
+
+也可以从命令行构建、测试和打包：
+
+```sh
+xcrun swift test          # SwiftPM 测试
+Scripts/package.sh        # Xcode Release 构建并生成 app / dmg
+```
+
+脚本会自动使用 `xcode-select -p` 选中的 Xcode；如果 Xcode 不在默认位置，先用 `xcode-select -s` 指向它。
+
+`Package.swift` 用于 SwiftPM 测试；正式的 `.app` 由 `Folio.xcodeproj` 的 macOS App target 构建。渲染测试需要能启动 WebKit 辅助进程的 macOS 图形会话。打包输出为 `dist/Folio.app` 和 `dist/Folio.dmg`，应用包含 arm64 和 x86_64。默认使用临时签名，供本地试用。
+
+## 分发
+
+使用自己的 Developer ID Application 证书、已配置的 notarytool 钥匙串配置和适用的正式 Bundle ID，再生成签名公证版本：
+
+```sh
+SIGN_IDENTITY='Developer ID Application: …' NOTARY_PROFILE='…' Scripts/package.sh
+```
+
+本工程面向 Developer ID 直接分发，不上架 App Store。当前未启用 App Sandbox，并为透明阅读窗和拖动防节流使用了两处 WebKit 私有接口；如果需要上架 App Store，需要替换为公开 API，并补充沙盒、应用图标和商店元数据。
+
+发布前需在 macOS 14 及试用者使用的较新系统上，验证 Apple Silicon 和 Intel 安装、从其他应用触发快捷键、在多桌面与全屏应用中显示置顶阅读窗，以及断开外接屏后恢复窗口。
