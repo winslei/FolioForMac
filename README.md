@@ -1,6 +1,16 @@
 # Folio For Mac
 
-Folio 是一款原生 macOS 本地小说阅读器，支持 macOS 14 或更新版本。应用以菜单栏工具运行，不显示 Dock 图标；书架、目录、阅读设置和退出入口都在菜单栏的 Folio 菜单中。
+Folio 是一款原生 macOS 阅读器。用透明置顶窗口阅读本地 TXT 和 EPUB，通过全局快捷键翻页、隐藏或恢复阅读窗。
+
+Folio is an open-source macOS reader for local TXT and EPUB books, with a transparent always-on-top window and global keyboard shortcuts.
+
+**[下载 Folio DMG / Download for macOS](https://github.com/winslei/FolioForMac/releases/latest)** · macOS 14+ · Apple Silicon / Intel
+
+- **悬浮阅读**：阅读窗保持置顶，可调整背景透明度，也可以只显示正文。
+- **全局快捷键**：用 **⌘⌥←** 和 **⌘⌥→** 翻页，用 **⌘⌥X** 显示或隐藏阅读窗。
+- **离线书架**：导入本地 TXT 和 EPUB，支持目录、内嵌图片和阅读进度恢复。
+
+从 Releases 下载 DMG，打开后将 Folio 拖到「应用程序」。当前发布版使用临时签名，首次打开时可能被 macOS 拦截。启动后从菜单栏的 Folio 菜单打开书架、目录和阅读设置。
 
 ## 开始阅读
 
