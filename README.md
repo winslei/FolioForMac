@@ -42,6 +42,14 @@ Scripts/package.sh        # Xcode Release 构建并生成 app / dmg
 
 ## 分发
 
+将 Xcode 的 `MARKETING_VERSION`（Debug 和 Release）改为同一个新版本（例如 `1.0.1`）并合入默认分支。GitHub Actions 检测到版本号变化后会构建通用版 `Folio.dmg`，创建指向该次构建提交的 `v1.0.1` 标签，再生成带更新说明和 DMG 的 Release 草稿。已有同名标签指向其他提交时，工作流会报错。
+
+工作流沿用临时签名，便于试用，无需配置 Apple 证书或 GitHub Secrets。只合入工作流文件或修改其他构建设置不会创建草稿。
+
+在 GitHub 的 **Actions** 查看构建结果，再到 **Releases** 审阅草稿中的说明和 DMG，确认后手动发布。首次发布可补充主要功能和已知问题。
+
+在仓库 **Settings → General → Releases** 中启用 **Enable release immutability** 后，新 Release 发布时会锁定版本标签和附件。后续修复通过提高版本号发布。
+
 使用自己的 Developer ID Application 证书、已配置的 notarytool 钥匙串配置和适用的正式 Bundle ID，再生成签名公证版本：
 
 ```sh

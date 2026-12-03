@@ -1,0 +1,80 @@
+name: Build Release Draft
+
+on:
+  push:
+    paths:
+      - 'Folio.xcodeproj/project.pbxproj'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect marketing version change
+        id: version
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: |
+          project=Folio.xcodeproj/project.pbxproj
+          read_version() {
+            sed -nE 's/^[[:space:]]*MARKETING_VERSION = ([^;]+);$/\1/p' | sort -u
+          }
+          version="$(read_version < "$project")"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use the same X.Y.Z marketing version in both Xcode configurations."
+            exit 1
+          fi
+          if [[ ! "$PREVIOUS_SHA" =~ ^0+$ ]]; then
+            previous="$(git show "$PREVIOUS_SHA:$project" | read_version)"
+            if [[ "$version" == "$previous" ]]; then
+              exit 0
+            fi
+          fi
+          echo "number=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build universal DMG
+        if: steps.version.outputs.number != ''
+        run: bash Scripts/package.sh
+
+      - name: Verify release version
+        if: steps.version.outputs.number != ''
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' dist/Folio.app/Contents/Info.plist)"
+          if [[ "$RELEASE_VERSION" != "$version" ]]; then
+            echo "::error::Expected app version $RELEASE_VERSION, got $version."
+            exit 1
+          fi
+
+      - name: Create version tag and GitHub Release draft
+        if: steps.version.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          tag="v$RELEASE_VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            if [[ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $tag already points to a different commit."
+              exit 1
+            fi
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          fi
+          gh release create "$tag" dist/Folio.dmg \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --draft \
+            --title "Folio $RELEASE_VERSION" \
+            --generate-notes \
+            --notes '适用于 macOS 14 或更新版本（Apple Silicon 和 Intel）。打开 Folio.dmg，将 Folio 拖入「应用程序」。此版本使用临时签名，未经 Apple 公证，首次打开时可能被 macOS 拦截。'
