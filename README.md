@@ -1,4 +1,4 @@
-# Folio 1.0.0
+# Folio For Mac
 
 Folio 是一款原生 macOS 本地小说阅读器，支持 macOS 14 或更新版本。应用以菜单栏工具运行，不显示 Dock 图标；书架、目录、阅读设置和退出入口都在菜单栏的 Folio 菜单中。
 
